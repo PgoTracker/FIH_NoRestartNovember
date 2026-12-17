@@ -17,6 +17,21 @@ namespace NRN
 
         internal static ManualLogSource Logger { get; private set; }
 
+        private UnityEngine.GameObject _host;
+
+        public override bool Unload()
+        {
+            if (_host != null)
+            {
+                _host.SetActive(false);
+                UnityEngine.Object.DestroyImmediate(_host);
+                _host = null;
+            }
+            new HarmonyLib.Harmony(Guid).UnpatchSelf();
+            RunGuard.Shutdown();
+            return true;
+        }
+
         public override void Load()
         {
             Logger = Log;
@@ -31,7 +46,7 @@ namespace NRN
 
                 ClassInjector.RegisterTypeInIl2Cpp<NrnBehaviour>();
 
-                var go = new GameObject("NRN");
+                var go = _host = new GameObject("NRN");
                 GameObject.DontDestroyOnLoad(go);
                 go.AddComponent<NrnBehaviour>();
 

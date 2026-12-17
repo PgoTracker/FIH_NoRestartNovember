@@ -65,6 +65,13 @@ namespace NRN
             }
         }
 
+        internal static void Shutdown()
+        {
+            RestoreSaveAndExit();
+            _pauseMenus = Array.Empty<GamePauseMenuController>();
+            Active = false; // Preserve the on-disk run lock.
+        }
+
         public static void Update()
         {
             Active = UpdateLock();
